@@ -1,0 +1,12 @@
+var saved = {};
+saved.automatioAlarm = metadata.automatioAlarm;
+saved.automatioAnsweredAt = new Date().getTime();
+if (msg.status == "completed" && msg.result != null && msg.result != "") {
+  saved.automatioStatus = "answered";
+  saved.automatioAnswer = "" + msg.result;
+} else if (msg.status == "running") {
+  saved.automatioStatus = "no answer: it took longer than four minutes";
+} else {
+  saved.automatioStatus = "no answer: the lookup ended as " + msg.status;
+}
+return {msg: saved, metadata: metadata, msgType: "POST_ATTRIBUTES_REQUEST"};

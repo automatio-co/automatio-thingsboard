@@ -1,0 +1,28 @@
+name: CI
+on: { push: { branches: [main], paths-ignore: ["**.md", "docs/**"] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  thingsboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix: { version: ["4.3.1.9", "4.4.2.1"] }
+    env: { TB_VERSION: "${{ matrix.version }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: The file is built from the scripts
+        run: python3 build.py && git diff --exit-code
+      - name: Start ThingsBoard
+        working-directory: ci
+        run: |
+          docker compose run --rm -e INSTALL_TB=true -e LOAD_DEMO=true thingsboard 2>&1 | tail -8
+          docker compose up -d
+          for i in $(seq 120); do curl -sf -o /dev/null http://localhost:8080/login && break; sleep 3; done
+      - name: Raise alarms
+        run: python3 -u ci/check.py "$TB_VERSION"
+      - if: always()
+        working-directory: ci
+        run: |
+          docker compose logs thingsboard 2>&1 | grep -E "ERROR|WARN|Exception" | tail -25 | cut -c1-400

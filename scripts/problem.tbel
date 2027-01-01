@@ -1,0 +1,17 @@
+var code = metadata.statusCode;
+var reason = "automatio.ai could not be reached";
+if (code == "401" || code == "403") {
+  reason = "the API key was refused (" + code + ")";
+} else if (code == "402") {
+  reason = "the Automatio account has no credits left (402)";
+} else if (code == "429") {
+  reason = "too many requests (429)";
+} else if (code != null) {
+  reason = "automatio.ai answered with " + code;
+}
+var saved = {};
+saved.automatioAlarm = metadata.automatioAlarm;
+saved.automatioStatus = "no answer: " + reason;
+// The next alarm of this device may ask again.
+saved.automatioAskedAt = 0;
+return {msg: saved, metadata: metadata, msgType: "POST_ATTRIBUTES_REQUEST"};

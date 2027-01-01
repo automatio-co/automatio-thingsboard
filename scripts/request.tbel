@@ -1,0 +1,7 @@
+var request = {};
+request.goal = metadata.automatioGoal;
+request.wait = true;
+if (metadata.automatioAlarmId != "") {
+  request.idempotencyKey = "thingsboard-" + metadata.automatioAlarmId;
+}
+return {msg: request, metadata: metadata, msgType: msgType};

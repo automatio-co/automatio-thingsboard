@@ -1,0 +1,14 @@
+// Hours to wait before the same device is looked up again.
+var hours = 24;
+
+var known = (metadata.ss_model != null && metadata.ss_model != "")
+  || (metadata.shared_model != null && metadata.shared_model != "")
+  || (metadata.cs_model != null && metadata.cs_model != "");
+if (!known || msg.type == null) {
+  return false;
+}
+var last = metadata.ss_automatioAskedAt;
+if (last == null || last == "") {
+  return true;
+}
+return new Date().getTime() - parseLong(last) > hours * 3600000;

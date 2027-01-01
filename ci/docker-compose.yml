@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: "postgres:18"
+    environment: { POSTGRES_DB: thingsboard, POSTGRES_PASSWORD: postgres }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d thingsboard"], interval: 5s, timeout: 5s, retries: 20 }
+  stand-in:
+    image: "python:3.13-alpine"
+    command: ["python3", "-u", "/ci/stand_in.py"]
+    volumes: ["./:/ci"]
+  thingsboard:
+    image: "thingsboard/tb-node:${TB_VERSION}"
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/thingsboard"
+      SPRING_DATASOURCE_PASSWORD: postgres
+      # Version 4.4 and later run without a licence key for tests only.
+      NON_PRODUCTION_USE: "true"
+      TB_ANONYMOUS_USAGE_REPORTING: "false"
+    depends_on: { postgres: { condition: service_healthy }, stand-in: { condition: service_started } }
