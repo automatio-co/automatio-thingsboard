@@ -56,7 +56,13 @@ def login(name, password):
     return call("POST", "/api/auth/login", {"username": name, "password": password}, auth=False)["token"]
 
 
-token = login("sysadmin@thingsboard.org", "sysadmin")
+sysadmin = ("sysadmin@thingsboard.org", "sysadmin")
+if version >= "4.4":
+    # Since 4.4 the first administrator is made in the setup page.
+    sysadmin = ("admin@example.com", "admin-Password-1")
+    print(call("GET", "/api/noauth/setup/state", auth=False))
+    call("POST", "/api/noauth/setup/complete", {"email": sysadmin[0], "password": sysadmin[1], "loadDemo": False}, auth=False)
+token = login(*sysadmin)
 tenant = call("POST", "/api/tenant", {"title": "Plant", "region": "Global"})
 user = call("POST", "/api/user?sendActivationMail=false", {"tenantId": tenant["id"], "authority": "TENANT_ADMIN", "email": "plant@example.com"})
 link = call("GET", f"/api/user/{user['id']['id']}/activationLink")
