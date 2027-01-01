@@ -13,6 +13,14 @@ Extends the default ThingsBoard root chain with **the alarm lookup flow** on the
 - **Write the Request** and **Ask Automatio** send the question to [automatio.ai](https://automatio.ai). A large language model there searches the web and writes the answer.
 - **Read the Answer**, **Note the Problem** and **Save the Answer** save the result as server attributes: `automatioAnswer`, `automatioAlarm`, `automatioStatus` and `automatioAnsweredAt`.
 
+Example of an answer, for the make Grundfos, the model CR 10-6 and the alarm "Motor temperature too high" (shortened; 63 seconds, 65 credits):
+
+> Nothing is written about the CR 10-6 by name; this alarm is covered in the maker's manual for the whole CR/CRI/CRN range.
+>
+> 1. Ambient and cooling: measure the room temperature, clean dust from the fan cover and cooling fins, keep the required air clearances, remove any insulation round the motor.
+> 2. Flow: confirm suction and discharge valves are fully open and the pump is not running against a closed valve or near-zero flow.
+> 3. Starts: look for short cycling, since rapid restarts overheat the motor.
+
 The answer lists at most five things to check, with the pages it used. It can be wrong: open the pages before you touch a machine.
 
 ## Requirements
@@ -29,7 +37,7 @@ The answer lists at most five things to check, with the pages it used. It can be
    - **Bind to a profile**: enable **Set as profile default rule chain** and pick the device profile. The chain becomes that profile's default rule chain.
    - **Install only**: leave the toggle off. Then set the chain as the root, or move the alarm lookup flow into a nested rule chain and connect it to the **Alarm Created** output of **Message Type Switch**.
 3. ThingsBoard 4.3 has no secrets: open **Ask Automatio** and replace `${secret:automatio-api-key;type:TEXT}` in the `Authorization` header by your key. An export of the chain then holds the key.
-4. To see it work, set `manufacturer` and `model` on a test device and send telemetry that raises an alarm. The server attribute `automatioStatus` changes to `asking` at once and to `answered` after one to three minutes.
+4. To see it work, set `manufacturer` and `model` on a test device and send telemetry that raises an alarm. The server attribute `automatioStatus` changes to `asking` at once and to `answered` after about a minute.
 
 ## How to customize
 

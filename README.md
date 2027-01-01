@@ -10,13 +10,27 @@ It extends the default root chain. Telemetry, attributes and RPC are handled as 
 
 Four values: the make, the model, the name of the alarm and its severity. The name and label of the device, the measured values, the alarm details and the customer stay where they are.
 
-For a pump, the question starts like this:
+The text around them is in [`scripts/question.tbel`](scripts/question.tbel).
+
+## An answer
+
+A real answer of 1 January 2027, for the make Grundfos, the model CR 10-6, the alarm "Motor temperature too high" and the severity MAJOR. It took 63 seconds and cost 65 credits.
 
 ```
-Make: Grundfos
-Model: CR 10-6
-Alarm: Coolant temperature too high
-Severity: MAJOR
+Nothing is written about the CR 10-6 by name; this alarm is covered in the maker's manual for the whole CR/CRI/CRN range (which includes the CR 10), not in a model-specific page. On this pump family, "Motor temperature too high" is reported by the motor's thermal switch/thermistors and usually means heat, load or an electrical fault, not a failed sensor.
+
+Things to check, safest and simplest first:
+1. Ambient and cooling: measure the room temperature, clean dust from the fan cover and cooling fins, keep the required air clearances, remove any insulation round the motor.
+2. Flow: confirm suction and discharge valves are fully open and the pump is not running against a closed valve or near-zero flow; a CR10 heats the pumped liquid 18 °F in about 3.5 minutes with no flow, and hot liquid means a hot motor and seal.
+3. Starts: look for short cycling, since rapid restarts overheat the motor.
+4. Electrical: lock out the supply, check terminal tightness; then measure supply voltage within ±10% of nameplate and current balance across the three phases.
+5. Protection: verify the overload/motor protector is correctly rated; if all the above are fine, suspect motor bearings or windings and call a Grundfos service partner.
+
+Pages used:
+- https://www.grundfos.com/content/dam/local/en-in/page-assets/support/documents/1_CR.pdf
+- https://www.grundfos.com/us/support/how-to-guides/how-to-find-troubleshooting-guides
+- https://www.epumps.com/blogs/epumps/grundfos-cr-pump-troubleshooting-8-common-problems-and-how-to-fix-them
+- https://boilerandchillernetwork.com/fault-codes/pmp-grundfos-hydrompc/67-too-high-motor-temperature-terminal-box.html
 ```
 
 ## What is saved
@@ -46,12 +60,12 @@ Needs ThingsBoard 4.3 or later, and alarm rules made there (the alarm rules unde
 
 - A device is looked up at most once in 24 hours. Change `hours` in the node **Worth a Lookup?**.
 - One lookup runs at a time, and each uses credits. When many devices raise an alarm at once, each of them is looked up, one after the other.
-- A lookup usually takes one to three minutes. After four minutes the chain stops waiting.
+- A lookup takes about a minute, sometimes longer. After four minutes the chain stops waiting.
 - When ThingsBoard restarts during a lookup, or a proxy answers in place of automatio.ai, the status stays `asking`. The next alarm after 24 hours asks again.
 
 ## Build and test
 
-`python3 build.py` writes the JSON file from the scripts in `scripts/`. The [CI](.github/workflows/ci.yml) imports it into ThingsBoard 4.3.1.9 and 4.4.2.1, raises alarms through the device API and checks every request and every saved attribute. A small stand-in plays automatio.ai there.
+`python3 build.py` writes the JSON file from the scripts in `scripts/`. The [CI](.github/workflows/ci.yml) imports it into ThingsBoard 4.3.1.9 and 4.4.2.1, raises alarms through the device API and checks every request and every saved attribute. A small stand-in plays automatio.ai there; the answer above came from the real service, asked with the same request outside ThingsBoard.
 
 ## Licence
 
