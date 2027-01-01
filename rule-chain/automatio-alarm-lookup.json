@@ -235,7 +235,7 @@
         "configuration": {
           "scriptLang": "TBEL",
           "jsScript": "return {msg: msg, metadata: metadata, msgType: msgType};",
-          "tbelScript": "var request = {};\nrequest.goal = metadata.automatioGoal;\nrequest.wait = true;\nif (metadata.automatioAlarmId != \"\") {\n  request.idempotencyKey = \"thingsboard-\" + metadata.automatioAlarmId;\n}\nreturn {msg: request, metadata: metadata, msgType: msgType};"
+          "tbelScript": "var request = {};\nrequest.goal = metadata.automatioGoal;\nrequest.wait = true;\n// The same alarm is never answered, and never charged, twice.\nrequest.idempotencyKey = \"thingsboard-\" + (metadata.automatioAlarmId != \"\" ? metadata.automatioAlarmId : msg.automatioAskedAt);\nreturn {msg: request, metadata: metadata, msgType: msgType};"
         },
         "additionalInfo": {
           "description": "",

@@ -1,7 +1,6 @@
 var request = {};
 request.goal = metadata.automatioGoal;
 request.wait = true;
-if (metadata.automatioAlarmId != "") {
-  request.idempotencyKey = "thingsboard-" + metadata.automatioAlarmId;
-}
+// The same alarm is never answered, and never charged, twice.
+request.idempotencyKey = "thingsboard-" + (metadata.automatioAlarmId != "" ? metadata.automatioAlarmId : msg.automatioAskedAt);
 return {msg: request, metadata: metadata, msgType: msgType};

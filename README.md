@@ -37,10 +37,8 @@ Show `automatioAnswer` on a dashboard with any widget that displays an attribute
 Needs ThingsBoard 4.3 or later, and alarm rules made there (the alarm rules under **Calculated fields** or in a device profile).
 
 1. Make an API key at automatio.ai under **Integrations**, **API keys**, and switch on agent runs for it. It is free to start: 1,000 credits, no card. Paid plans start at $18 a month.
-2. Import [`rule-chain/automatio-alarm-lookup.json`](rule-chain/automatio-alarm-lookup.json) under **Rule chains**.
-3. Give it the key.
-   - ThingsBoard 4.4 and later: add a secret of the type text with the name `automatio-api-key`, then open the chain and save it once.
-   - ThingsBoard 4.3: open the node **Ask Automatio** and replace `${secret:automatio-api-key;type:TEXT}` in the `Authorization` header by the key. An export of the chain then holds the key.
+2. ThingsBoard 4.4 and later: add a secret of the type text with the name `automatio-api-key` and the key as its value.
+3. Import [`rule-chain/automatio-alarm-lookup.json`](rule-chain/automatio-alarm-lookup.json) under **Rule chains**. On ThingsBoard 4.3, which has no secrets, open the node **Ask Automatio** and replace `${secret:automatio-api-key;type:TEXT}` in the `Authorization` header by the key. An export of the chain then holds the key.
 4. Choose the chain as the default rule chain of a device profile, or make it the root chain.
 5. Give your devices the attributes `manufacturer` and `model`. Server, shared and client attributes all work; a device without `model` is skipped.
 

@@ -5,7 +5,6 @@ jobs:
   thingsboard:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    continue-on-error: true
     strategy:
       fail-fast: false
       matrix: { version: ["4.3.1.9", "4.4.2.1"] }
