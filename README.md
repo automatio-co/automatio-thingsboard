@@ -49,7 +49,7 @@ Needs ThingsBoard 4.3 or later, and alarm rules made there (the alarm rules unde
 - A device is looked up at most once in 24 hours. Change `hours` in the node **Worth a Lookup?**.
 - One lookup runs at a time, and each uses credits. When many devices raise an alarm at once, each of them is looked up, one after the other.
 - A lookup usually takes one to three minutes. After four minutes the chain stops waiting.
-- Lookups that wait are lost when ThingsBoard restarts.
+- When ThingsBoard restarts during a lookup, or a proxy answers in place of automatio.ai, the status stays `asking`. The next alarm after 24 hours asks again.
 
 ## Build and test
 

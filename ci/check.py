@@ -23,7 +23,7 @@ def call(method, path, body=None, auth=True):
             text = answer.read().decode()
     except urllib.error.HTTPError as error:
         raise SystemExit(f"{method} {path}: {error.code} {error.read().decode()[:600]}")
-    return json.loads(text) if text else None
+    return json.loads(text) if text[:1] in ("{", "[") else text
 
 
 def check(name, good, seen=""):
@@ -52,7 +52,16 @@ def attributes(device, scope="SERVER_SCOPE"):
     return {row["key"]: row["value"] for row in call("GET", f"/api/plugins/telemetry/DEVICE/{device['id']['id']}/values/attributes/{scope}")}
 
 
-token = call("POST", "/api/auth/login", {"username": "tenant@thingsboard.org", "password": "tenant"})["token"]
+def login(name, password):
+    return call("POST", "/api/auth/login", {"username": name, "password": password}, auth=False)["token"]
+
+
+token = login("sysadmin@thingsboard.org", "sysadmin")
+tenant = call("POST", "/api/tenant", {"title": "Plant", "region": "Global"})
+user = call("POST", "/api/user?sendActivationMail=false", {"tenantId": tenant["id"], "authority": "TENANT_ADMIN", "email": "plant@example.com"})
+link = call("GET", f"/api/user/{user['id']['id']}/activationLink")
+call("POST", "/api/noauth/activate?sendActivationMail=false", {"activateToken": link.split("activateToken=")[1], "password": "plant-password-1"}, auth=False)
+token = login("plant@example.com", "plant-password-1")
 
 file = json.loads((HERE.parent / "rule-chain" / "automatio-alarm-lookup.json").read_text())
 ask = next(node for node in file["metadata"]["nodes"] if node["name"] == "Ask Automatio")
@@ -61,7 +70,7 @@ check("the file holds no key", ask["configuration"]["headers"]["Authorization"] 
 ask["configuration"]["restEndpointUrlPattern"] = "http://stand-in:9000/api/v1/agent"
 
 
-def install(name, before_secret=False):
+def install(name):
     chain = call("POST", "/api/ruleChain", {**file["ruleChain"], "name": name})
     saved = call("POST", "/api/ruleChain/metadata", {**file["metadata"], "ruleChainId": chain["id"]})
     return chain, saved
@@ -117,7 +126,7 @@ def alarms(made, status="ANY"):
 time.sleep(5)
 
 slow = device("Secret pump of hall 7", manufacturer="Grundfos", model="SLOW-1")
-call("POST", f"/api/v1/{slow['token']}/attributes", {"firmware": "1.2"}, auth=False)
+call("POST", f"/api/v1/{slow['token']}/attributes", {"firmware": "v1.2"}, auth=False)
 report(slow, 95.5)
 check("the alarm is raised", until(lambda: alarms(slow)))
 asking = until(lambda: attributes(slow).get("automatioStatus") == "asking" and attributes(slow))
@@ -131,7 +140,7 @@ check("the answer comes after 25 seconds", done, attributes(slow))
 import re
 answer = eval(re.search(r"ANSWER = (.*)", (HERE / "stand_in.py").read_text()).group(1))
 check("the answer is saved as it came", done and done["automatioAnswer"] == answer, done)
-check("the client attribute is saved as before", attributes(slow, "CLIENT_SCOPE").get("firmware") == "1.2")
+check("the client attribute is saved as before", attributes(slow, "CLIENT_SCOPE").get("firmware") == "v1.2", attributes(slow, "CLIENT_SCOPE"))
 rows = sent("SLOW-1")
 check("one request went out", len(rows) == 1, len(rows))
 body = json.loads(rows[0]["body"])
@@ -164,7 +173,7 @@ check("a model the device reports itself works", until(lambda: attributes(client
 for model, text, again in (
     ("LATE-1", "no answer: it took longer than four minutes", False),
     ("BROKE-1", "no answer: the Automatio account has no credits left (402)", True),
-    ("ODD-1", "no answer: ", True),
+    ("ODD-1", "no answer: automatio.ai sent no result", False),
 ):
     made = device("Device " + model, model=model)
     report(made, 95)

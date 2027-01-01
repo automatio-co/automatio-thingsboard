@@ -6,6 +6,8 @@ if (msg.status == "completed" && msg.result != null && msg.result != "") {
   saved.automatioAnswer = "" + msg.result;
 } else if (msg.status == "running") {
   saved.automatioStatus = "no answer: it took longer than four minutes";
+} else if (msg.status == null) {
+  saved.automatioStatus = "no answer: automatio.ai sent no result";
 } else {
   saved.automatioStatus = "no answer: the lookup ended as " + msg.status;
 }

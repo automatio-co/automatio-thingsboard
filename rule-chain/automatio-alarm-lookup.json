@@ -298,7 +298,7 @@
         "configuration": {
           "scriptLang": "TBEL",
           "jsScript": "return {msg: msg, metadata: metadata, msgType: msgType};",
-          "tbelScript": "var saved = {};\nsaved.automatioAlarm = metadata.automatioAlarm;\nsaved.automatioAnsweredAt = new Date().getTime();\nif (msg.status == \"completed\" && msg.result != null && msg.result != \"\") {\n  saved.automatioStatus = \"answered\";\n  saved.automatioAnswer = \"\" + msg.result;\n} else if (msg.status == \"running\") {\n  saved.automatioStatus = \"no answer: it took longer than four minutes\";\n} else {\n  saved.automatioStatus = \"no answer: the lookup ended as \" + msg.status;\n}\nreturn {msg: saved, metadata: metadata, msgType: \"POST_ATTRIBUTES_REQUEST\"};"
+          "tbelScript": "var saved = {};\nsaved.automatioAlarm = metadata.automatioAlarm;\nsaved.automatioAnsweredAt = new Date().getTime();\nif (msg.status == \"completed\" && msg.result != null && msg.result != \"\") {\n  saved.automatioStatus = \"answered\";\n  saved.automatioAnswer = \"\" + msg.result;\n} else if (msg.status == \"running\") {\n  saved.automatioStatus = \"no answer: it took longer than four minutes\";\n} else if (msg.status == null) {\n  saved.automatioStatus = \"no answer: automatio.ai sent no result\";\n} else {\n  saved.automatioStatus = \"no answer: the lookup ended as \" + msg.status;\n}\nreturn {msg: saved, metadata: metadata, msgType: \"POST_ATTRIBUTES_REQUEST\"};"
         },
         "additionalInfo": {
           "description": "",

@@ -19,10 +19,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if "BROKE-1" in body:
             code, reply = 402, {"error": "no credits"}
         if "ODD-1" in body:
-            reply = None
+            reply = {}
         if "test-key" not in (self.headers.get("Authorization") or ""):
             code, reply = 401, {"error": "key"}
-        data = b"<html>busy</html>" if reply is None else json.dumps(reply).encode()
+        data = json.dumps(reply).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))

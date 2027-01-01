@@ -17,7 +17,7 @@ jobs:
       - name: Start ThingsBoard
         working-directory: ci
         run: |
-          docker compose run --rm -e INSTALL_TB=true -e LOAD_DEMO=true thingsboard 2>&1 | tail -8
+          docker compose run --rm -e INSTALL_TB=true thingsboard 2>&1 | tail -8
           docker compose up -d
           for i in $(seq 120); do curl -sf -o /dev/null http://localhost:8080/login && break; sleep 3; done
       - name: Raise alarms
